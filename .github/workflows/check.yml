@@ -6,9 +6,9 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - shell: bash
+      - shell: powershell
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release download build -p '*.zip' -D dl && mkdir app && unzip -q dl/*.zip -d app && ls -la app
+        run: gh release download build -p '*.zip' -D dl; Expand-Archive (Get-Item dl\*.zip).FullName app; Get-ChildItem app
       - shell: bash
         env: { GATE: "${{ secrets.GATE }}" }
         run: bash run.sh
