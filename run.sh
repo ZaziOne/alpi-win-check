@@ -3,6 +3,7 @@ export ALPI_TEST_HOME="$(cygpath -m "$RUNNER_TEMP")/Тест Оля" ALPI_TEST_O
 ok() { if [ "$2" = 1 ]; then N=$((N+1)); echo "ok   $1"; else M=$((M+1)); echo "FAIL $1"; fi; }
 C() { "$A" cli --brand es-1a2b "$@" --snapshot x $GATE 2>&1; }
 node prep.mjs "$H"; "$A" cli selftest | tee $O/selftest.txt
+node paths.mjs && ok "every shell reaches the app, wait ends with Claude" 1 || ok "every shell reaches the app, wait ends with Claude" 0
 C site templates > $O/tpl.txt; echo "exit $?"; head -5 $O/tpl.txt; grep -q "Шаблонів" $O/tpl.txt; [ $? = 0 ] && ok "own node installs, templates, Ukrainian text through alpi.exe" 1 || ok "own node installs, templates, Ukrainian text through alpi.exe" 0
 C wait 0.01 > $O/wait.txt; grep -q "ad-site-publish: site s1" $O/wait.txt && ok "publish task line" 1 || ok "publish task line" 0
 s=$SECONDS; C site build s1 $(cat templates.txt) > $O/build.txt; E=$?; echo "build exit $E, $((SECONDS-s)) s"; tail -4 $O/build.txt
