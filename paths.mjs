@@ -7,6 +7,13 @@ for (const exe of ['alpi-old', 'alpi']) for (const [k, f] of Object.entries(via)
   if (exe === 'alpi') say(`${k}: 5 of 5 answered`, n === 5, `${n} [${codes}]`); else console.log(`info old launcher, ${k}: ${n} of 5 answered [${codes}]`); }
 // Claude's process ends → a waiting `alpi cli wait` must end too
 const count = () => (execSync('tasklist /fi "imagename eq alpi.exe" /nh').toString().match(/alpi\.exe/g) || []).length;
-const kid = spawn(process.execPath, ['-e', `require('child_process').spawn(${JSON.stringify(BASH)},['-c','-l',${JSON.stringify(`"${d}/alpi.exe" cli --brand main wait 5`)}]);setTimeout(()=>{},60000)`], { stdio: 'ignore' });
-const nap = ms => new Promise(r => setTimeout(r, ms)); await nap(7000); const a = count(); process.kill(kid.pid, 'SIGKILL'); await nap(4000); const b = count();
-say('wait keeps running while Claude lives, ends with it', a >= 1 && b === 0, `${a} → ${b}`); process.exit(bad ? 1 : 0);
+const nap = ms => new Promise(r => setTimeout(r, ms)), gate = process.env.GATE || '';
+console.log('info wait says: ' + JSON.stringify((spawnSync(BASH, ['-c', '-l', `"${d}/alpi.exe" cli --brand main wait 0.05 --snapshot x ${gate}`], { encoding: 'utf8' }).stdout || '').slice(0, 160)));
+const names = () => execSync('tasklist /nh').toString();
+for (const exe of ['alpi-old', 'alpi']) {
+  const kid = spawn(process.execPath, ['-e', `require('child_process').spawn(${JSON.stringify(BASH)},['-c','-l',${JSON.stringify(`"${d}/${exe}.exe" cli --brand main wait 5 --snapshot x ${gate}`)}]);setTimeout(()=>{},60000)`], { stdio: 'ignore' });
+  const n = () => (names().match(new RegExp(`^${exe}\\.exe`, 'gm')) || []).length, ap = () => (names().match(/^ALPI Autopilot/gm) || []).length;
+  await nap(9000); const a = n(), a2 = ap(); process.kill(kid.pid, 'SIGKILL'); await nap(4000); const b = n(), b2 = ap();
+  const ok = a >= 1 && b === 0 && b2 === 0, x = `launcher ${a} → ${b}, app ${a2} → ${b2}`; if (exe === 'alpi') say('wait keeps running while Claude lives, ends with it', ok, x); else { console.log('info old launcher, wait: ' + x); execSync('taskkill /f /im alpi-old.exe 2>nul & exit 0'); }
+}
+process.exit(bad ? 1 : 0);
