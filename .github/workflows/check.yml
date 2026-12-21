@@ -1,0 +1,17 @@
+name: check
+on: workflow_dispatch
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release download build -p '*.zip' -D dl && mkdir app && unzip -q dl/*.zip -d app && ls -la app
+      - shell: bash
+        env: { GATE: "${{ secrets.GATE }}" }
+        run: bash run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: out, path: out }
