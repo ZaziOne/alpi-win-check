@@ -2,6 +2,7 @@ name: check
 on: workflow_dispatch
 jobs:
   win:
+    strategy: { fail-fast: false, matrix: { part: [run, decks] } }
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -11,7 +12,7 @@ jobs:
         run: gh release download build -D dl; Expand-Archive (Get-Item dl\*.zip).FullName app; Copy-Item dl\alpi*.exe app\; Get-ChildItem app
       - shell: bash
         env: { GATE: "${{ secrets.GATE }}" }
-        run: bash run.sh
+        run: bash ${{ matrix.part }}.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: out, path: out }
+        with: { name: "out-${{ matrix.part }}", path: out }
