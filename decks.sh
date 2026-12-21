@@ -4,7 +4,8 @@ ok() { if [ "$2" = 1 ]; then N=$((N+1)); echo "ok   $1"; else M=$((M+1)); echo "
 C() { "$A" cli --brand es-1a2b "$@" --snapshot x $GATE 2>&1; }; W="$(cygpath -m "$PWD")"; D="$H/.alpi/brands/es-1a2b/decks"
 node prep.mjs "$H"; ffmpeg -version 2>/dev/null | head -1 || echo "no ffmpeg"
 s=$SECONDS; C deck templates > $O/tpl.txt; echo "first command $((SECONDS-s)) s (engine unpacked, node installed)"; ok "20 styles in Ukrainian" $(grep -q "Стилів: 20" $O/tpl.txt && echo 1) "$(head -5 $O/tpl.txt)"; s=$SECONDS; C deck list; echo "next command $((SECONDS-s)) s"
-C deck example "$W/ex" > $O/ex.txt; s=$SECONDS; C deck push "$W/ex/deck.json" --name "Тестовий вебінар" > $O/push.txt; E=$?; echo "push exit $E, $((SECONDS-s)) s"; tail -5 $O/push.txt; K=$(grep -o 'd[0-9a-f]\{10\}' $O/push.txt | head -1)
+C deck example "$W/ex" > $O/ex.txt; ok "the example is copied (Cyrillic in the path)" $([ -f ex/deck.json ] && ls ex/photos | grep -q . && echo 1) "$(cat $O/ex.txt)"
+s=$SECONDS; C deck push "$W/ex/deck.json" --name "Тестовий вебінар" > $O/push.txt; E=$?; echo "push exit $E, $((SECONDS-s)) s"; tail -5 $O/push.txt; K=$(grep -o 'd[0-9a-f]\{10\}' $O/push.txt | head -1)
 P="$D/$K/r/smak"; ok "push: exit 0, 12 slides, PDF, page for the editor" $([ $E = 0 ] && [ "$(ls "$P"/slide-*.jpg | wc -l)" = 12 ] && [ -f "$P/deck.pdf" ] && [ -f "$P/page.html" ] && echo 1) "$(ls "$P" 2>&1)"
 ok "Ukrainian text is clean UTF-8" $(iconv -f UTF-8 -t UTF-8 $O/push.txt >/dev/null 2>&1 && ! grep -q "???" $O/push.txt && echo 1)
 cat > pdf.mjs <<'JS'
