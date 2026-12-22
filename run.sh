@@ -7,8 +7,8 @@ node paths.mjs && ok "every shell reaches the app, wait ends with Claude" 1 || o
 C site templates > $O/tpl.txt; echo "exit $?"; head -5 $O/tpl.txt; grep -q "Шаблонів" $O/tpl.txt; [ $? = 0 ] && ok "own node installs, templates, Ukrainian text through alpi.exe" 1 || ok "own node installs, templates, Ukrainian text through alpi.exe" 0
 C wait 0.01 > $O/wait.txt; grep -q "ad-site-publish: site s1" $O/wait.txt && ok "publish task line" 1 || ok "publish task line" 0
 s=$SECONDS; C site build s1 $(cat templates.txt) > $O/build.txt; E=$?; echo "build exit $E, $((SECONDS-s)) s"; tail -4 $O/build.txt
-[ $E = 0 ] && ok "20 styles build, exit 0" 1 || ok "20 styles build, exit 0" 0
-B="$H/.alpi/brands/es-1a2b/target"; n=$(ls "$B/sites" | wc -l); t=$(ls "$B/files" | grep -c thumb); echo "sites $n thumbs $t"; [ $n = 20 ] && ok "20 versions in the brand" 1 || ok "20 versions in the brand ($n)" 0; [ $t = 20 ] && ok "20 pictures" 1 || ok "20 pictures ($t)" 0
+[ $E = 0 ] && ok "78 styles build, exit 0" 1 || ok "78 styles build, exit 0" 0
+B="$H/.alpi/brands/es-1a2b/target"; n=$(ls "$B/sites" | wc -l); t=$(ls "$B/files" | grep -c thumb); echo "sites $n thumbs $t"; [ $n = 78 ] && ok "78 versions in the brand" 1 || ok "78 versions in the brand ($n)" 0; [ $t = 78 ] && ok "78 pictures" 1 || ok "78 pictures ($t)" 0
 cp "$B/files/"*nabir-thumb* "$B/files/"*efir-thumb* $O/ 2>/dev/null
 for f in tpl build; do iconv -f UTF-8 -t UTF-8 $O/$f.txt >/dev/null 2>&1 && ! grep -q "???" $O/$f.txt && ok "$f is clean UTF-8" 1 || ok "$f is clean UTF-8" 0; done
 C carousel templates > $O/cars.txt; echo "cars exit $?"; head -4 $O/cars.txt; grep -q "[а-яії]" $O/cars.txt && iconv -f UTF-8 -t UTF-8 $O/cars.txt >/dev/null 2>&1 && ok "carousel templates in Ukrainian" 1 || ok "carousel templates in Ukrainian" 0
